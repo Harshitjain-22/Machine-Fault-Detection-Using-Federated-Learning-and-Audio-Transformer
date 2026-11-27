@@ -1,0 +1,18 @@
+# audio, features and embeddings (dataset licence CC BY-NC-SA; large)
+data/
+*.npy
+*.npz
+*.pt
+
+# results: keep the written notes and text outputs, not generated data
+results/*
+!results/*.md
+!results/*.txt
+
+# run logs
+results_*.log
+
+__pycache__/
+*.pyc
+.pytest_cache/
+.ipynb_checkpoints/

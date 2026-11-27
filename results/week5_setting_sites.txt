@@ -1,0 +1,57 @@
+alpha = 0.1: false-alarm rate on normal test clips / miss rate on anomalies
+  site             #settings domain FAR   miss setting FAR   miss
+  fan/source               3      0.120  0.760       0.100  0.740
+  fan/target               1      0.020  0.920       0.020  0.920
+  valve/source             3      0.300  0.000       0.300  0.020
+  valve/target             1      0.080  0.480       0.080  0.480
+  bearing/source           1      0.120  0.740       0.120  0.740
+  bearing/target           1      0.160  0.720       0.160  0.720
+  slider/source            1      0.040  0.900       0.040  0.900
+  slider/target            1      0.060  0.940       0.060  0.940
+  gearbox/source           6      0.080  0.780       0.120  0.780
+  gearbox/target           1      0.020  0.980       0.020  0.980
+  ToyCar/source           18      0.880  0.160       0.940  0.100
+  ToyCar/target            1      0.000  0.880       0.000  0.880
+  ToyTrain/source          1      0.500  0.500       0.500  0.500
+  ToyTrain/target          1      0.340  0.500       0.340  0.500
+  mean                            0.194              0.200
+  worst                           0.880              0.940
+
+alpha = 0.03: false-alarm rate on normal test clips / miss rate on anomalies
+  site             #settings domain FAR   miss setting FAR   miss
+  fan/source               3      0.000  0.840       0.020  0.840
+  fan/target               1      0.000  1.000       0.000  1.000
+  valve/source             3      0.140  0.060       0.160  0.060
+  valve/target             1      0.000  1.000       0.000  1.000
+  bearing/source           1      0.000  0.920       0.000  0.920
+  bearing/target           1      0.000  1.000       0.000  1.000
+  slider/source            1      0.020  0.980       0.020  0.980
+  slider/target            1      0.000  1.000       0.000  1.000
+  gearbox/source           6      0.000  1.000       0.000  0.960
+  gearbox/target           1      0.000  1.000       0.000  1.000
+  ToyCar/source           18      0.480  0.320       0.820  0.240
+  ToyCar/target            1      0.000  1.000       0.000  1.000
+  ToyTrain/source          1      0.380  0.740       0.380  0.740
+  ToyTrain/target          1      0.000  1.000       0.000  1.000
+  mean                            0.073              0.100
+  worst                           0.480              0.820
+
+alpha = 0.01: false-alarm rate on normal test clips / miss rate on anomalies
+  site             #settings domain FAR   miss setting FAR   miss
+  fan/source               3      0.000  0.880       0.000  0.840
+  fan/target               1      0.000  1.000       0.000  1.000
+  valve/source             3      0.060  0.160       0.080  0.160
+  valve/target             1      0.000  1.000       0.000  1.000
+  bearing/source           1      0.000  0.980       0.000  0.980
+  bearing/target           1      0.000  1.000       0.000  1.000
+  slider/source            1      0.000  0.980       0.000  0.980
+  slider/target            1      0.000  1.000       0.000  1.000
+  gearbox/source           6      0.000  1.000       0.000  1.000
+  gearbox/target           1      0.000  1.000       0.000  1.000
+  ToyCar/source           18      0.400  0.500       0.460  0.420
+  ToyCar/target            1      0.000  1.000       0.000  1.000
+  ToyTrain/source          1      0.120  0.900       0.120  0.900
+  ToyTrain/target          1      0.000  1.000       0.000  1.000
+  mean                            0.041              0.047
+  worst                           0.400              0.460
+

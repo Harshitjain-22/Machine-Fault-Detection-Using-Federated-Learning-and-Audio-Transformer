@@ -1,0 +1,201 @@
+<title>MachineSoundGuard</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (~68ch) with full-width figure bands; graphite neutrals, one signal-teal accent, amber reserved for "over target". */
+:root{
+  --bg:#f6f7f6; --surface:#ffffff; --ink:#18201f; --ink-2:#4a5553; --muted:#7c8785; --line:#dde2e0;
+  --accent:#0f7d73; --accent-soft:#d6ece9; --over:#b86a00; --grid:#e8ecea;
+  --f-display:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,"Cascadia Mono",Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#121615; --surface:#1a201f; --ink:#e6ebea; --ink-2:#b3bdbb; --muted:#85908e; --line:#2b3331;
+  --accent:#4cc2b5; --accent-soft:#1d3532; --over:#f0a948; --grid:#232a29; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121615; --surface:#1a201f; --ink:#e6ebea; --ink-2:#b3bdbb; --muted:#85908e; --line:#2b3331;
+  --accent:#4cc2b5; --accent-soft:#1d3532; --over:#f0a948; --grid:#232a29; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--f-body);margin:0}
+.wrap{max-width:860px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:40px 72px}
+header{display:grid;gap:10px;margin-bottom:28px}
+.eyebrow{font:500 12px/1 var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{font:700 clamp(30px,5vw,44px)/1.1 var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+.lede{font-size:18px;color:var(--ink-2);max-width:66ch;margin:0}
+h2{font:650 22px/1.25 var(--f-display);margin:44px 0 10px;text-wrap:balance}
+h3{font:600 16px/1.3 var(--f-display);margin:22px 0 6px}
+p,li{max-width:68ch}
+p{margin:0 0 12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:20px 0 8px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:4px}
+.kpi b{font:600 26px/1.1 var(--f-display);font-variant-numeric:tabular-nums}
+.kpi span{font-size:13px;color:var(--ink-2)}
+figure{margin:18px 0 22px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px}
+figcaption{font-size:13px;color:var(--ink-2);margin-top:8px;max-width:72ch}
+figure .t{font:600 14px/1.3 var(--f-display);margin-bottom:6px}
+svg text{font-family:var(--f-body)}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--ink-2);font-size:12px;letter-spacing:.03em}
+td.win{color:var(--accent);font-weight:600}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+.note{border-left:3px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:0 8px 8px 0;margin:14px 0}
+ol,ul{padding-left:22px}
+li{margin:4px 0}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:10px 14px;overflow-x:auto;white-space:nowrap}
+footer{margin-top:48px;font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+.hov:hover{opacity:.8}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="eyebrow">Anomalous sound detection · DCASE 2025 Task 2 · 7 machine types</div>
+  <h1>MachineSoundGuard</h1>
+  <p class="lede">A detector that listens to machines, raises an alarm when a sound is unusual, and states the false-alarm rate it guarantees for each machine and recording condition. A drift monitor notices when that guarantee stops holding.</p>
+</header>
+
+<div class="kpis">
+  <div class="kpi"><b>0.604</b><span>detection score vs 0.5625 for the official baseline</span></div>
+  <div class="kpi"><b>~10%</b><span>false alarms per site at a 10% target, where the healthy sound is stable</span></div>
+  <div class="kpi"><b>10 clips</b><span>enough to certify 10% for a new recording condition</span></div>
+  <div class="kpi"><b>7–8%</b><span>false alarms after recalibrating a drifted site on 25 healthy clips</span></div>
+</div>
+
+<h2>The question a plant manager asks</h2>
+<p>Faulty machine recordings are rare, so detectors learn from normal sounds only and flag anything unusual. Benchmarks rank them by AUC, which averages over every possible alarm threshold. A factory runs one threshold per machine and needs one number: if the machine is healthy, how often will it raise a false alarm?</p>
+<p>This project answers that for each <b>site</b>, meaning one machine type in one recording condition. DCASE calls the conditions <i>source</i> (990 normal training clips) and <i>target</i> (10 clips).</p>
+
+<h2>Detection quality</h2>
+<figure>
+  <div class="t">Harmonic mean of AUC (source), AUC (target) and pAUC over all 7 machines</div>
+  <svg viewBox="0 0 640 210" role="img" aria-labelledby="c1t">
+    <title id="c1t">Detection score by system, dot plot from 0.50 to 0.65</title>
+    <g stroke="var(--grid)" stroke-width="1">
+      <line x1="200" x2="200" y1="14" y2="176"/><line x1="290" x2="290" y1="14" y2="176"/><line x1="380" x2="380" y1="14" y2="176"/><line x1="470" x2="470" y1="14" y2="176"/><line x1="560" x2="560" y1="14" y2="176"/><line x1="620" x2="620" y1="14" y2="176"/>
+    </g>
+    <g font-size="11" fill="var(--muted)" text-anchor="middle">
+      <text x="200" y="194">0.50</text><text x="290" y="194">0.53</text><text x="380" y="194">0.56</text><text x="470" y="194">0.59</text><text x="560" y="194">0.62</text><text x="620" y="194">0.64</text>
+    </g>
+    <g font-size="13" fill="var(--ink)">
+      <text x="0" y="40">Baseline, Mahalanobis</text>
+      <text x="0" y="78">Baseline, autoencoder</text>
+      <text x="0" y="116" font-weight="600">This project</text>
+      <text x="0" y="154" fill="var(--ink-2)">Challenge winner*</text>
+    </g>
+    <g stroke="var(--line)" stroke-width="2">
+      <line x1="200" x2="360" y1="36" y2="36"/><line x1="200" x2="388" y1="74" y2="74"/><line x1="200" x2="512" y1="112" y2="112"/><line x1="200" x2="548" y1="150" y2="150" stroke-dasharray="3 4"/>
+    </g>
+    <g class="hov"><circle cx="360" cy="36" r="7" fill="var(--muted)" stroke="var(--surface)" stroke-width="2"><title>Official Selective Mahalanobis baseline: 0.5534</title></circle><text x="372" y="40" font-size="12" fill="var(--ink-2)">0.553</text></g>
+    <g class="hov"><circle cx="388" cy="74" r="7" fill="var(--muted)" stroke="var(--surface)" stroke-width="2"><title>Official autoencoder baseline: 0.5625</title></circle><text x="400" y="78" font-size="12" fill="var(--ink-2)">0.563</text></g>
+    <g class="hov"><circle cx="512" cy="112" r="8" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"><title>This project: 0.604</title></circle><text x="525" y="116" font-size="12" font-weight="600" fill="var(--ink)">0.604</text></g>
+    <g class="hov"><circle cx="548" cy="150" r="7" fill="none" stroke="var(--muted)" stroke-width="2"><title>Best team, evaluation set: 0.616</title></circle><text x="561" y="154" font-size="12" fill="var(--ink-2)">0.616</text></g>
+  </svg>
+  <figcaption>Baselines are computed from the per-machine numbers in Table 1 of the DCASE 2025 task paper (arXiv 2506.10097). *The winner's score is on the evaluation set, which uses different machines, so it is a reference point, not a like-for-like comparison. Features for each machine are chosen using only the other six machines, so no test labels influence the choice.</figcaption>
+</figure>
+
+<div class="tbl"><table>
+  <thead><tr><th>Machine</th><th>AUC source</th><th>baseline</th><th>AUC target</th><th>baseline</th><th>pAUC</th><th>baseline</th></tr></thead>
+  <tbody>
+    <tr><td>fan</td><td>0.617</td><td>0.710</td><td class="win">0.556</td><td>0.388</td><td class="win">0.551</td><td>0.495</td></tr>
+    <tr><td>valve</td><td class="win">0.847</td><td>0.635</td><td class="win">0.897</td><td>0.672</td><td class="win">0.786</td><td>0.574</td></tr>
+    <tr><td>bearing</td><td>0.616</td><td>0.665</td><td class="win">0.691</td><td>0.532</td><td>0.550</td><td>0.611</td></tr>
+    <tr><td>slider</td><td class="win">0.704</td><td>0.701</td><td class="win">0.586</td><td>0.488</td><td>0.523</td><td>0.523</td></tr>
+    <tr><td>gearbox</td><td class="win">0.704</td><td>0.648</td><td class="win">0.769</td><td>0.505</td><td class="win">0.557</td><td>0.525</td></tr>
+    <tr><td>ToyCar</td><td>0.332</td><td>0.711</td><td class="win">0.864</td><td>0.533</td><td class="win">0.543</td><td>0.498</td></tr>
+    <tr><td>ToyTrain</td><td>0.563</td><td>0.618</td><td class="win">0.568</td><td>0.565</td><td class="win">0.505</td><td>0.502</td></tr>
+  </tbody>
+</table></div>
+<p style="font-size:13px;color:var(--ink-2);margin-top:8px">Highlighted values beat the official autoencoder baseline. The biggest gains are in the target domain, where only 10 training clips exist. ToyCar's source domain is the clear failure, explained under <i>Drift</i> below.</p>
+
+<h3>How the detector works</h3>
+<ol>
+  <li><b>Features.</b> A small CNN learns to tell 33 machine types and operating settings apart from normal sounds only. A faulty machine then lands away from its own setting in this feature space.</li>
+  <li><b>Score.</b> The distance to the nearest normal training clip, with one memory bank per recording condition. Each bank's distances are divided by its typical neighbour distance, so a 10-clip bank and a 990-clip bank give comparable scores.</li>
+  <li><b>Check.</b> My re-implementation of the official autoencoder reproduces its numbers (fan 0.715 / 0.385 / 0.495 vs 0.710 / 0.388 / 0.495), so the evaluation matches DCASE.</li>
+</ol>
+
+<h2>False alarms you can rely on</h2>
+<p>A per-site <b>conformal</b> threshold turns calibration scores of healthy clips into a guarantee. If new healthy clips resemble the calibration clips, then</p>
+<div class="formula">P(false alarm at site s) ≤ α &nbsp;&nbsp; with threshold = the ⌈(n+1)(1−α)⌉-th smallest of n calibration scores</div>
+
+<figure>
+  <div class="t">False-alarm rate at the worst site, target 10% (fan, valve, bearing)</div>
+  <svg viewBox="0 0 640 214" role="img" aria-labelledby="c2t">
+    <title id="c2t">Worst-site false-alarm rate for four ways of setting thresholds</title>
+    <g stroke="var(--grid)"><line x1="210" x2="210" y1="10" y2="170"/><line x1="315" x2="315" y1="10" y2="170"/><line x1="420" x2="420" y1="10" y2="170"/><line x1="525" x2="525" y1="10" y2="170"/><line x1="630" x2="630" y1="10" y2="170"/></g>
+    <g font-size="11" fill="var(--muted)" text-anchor="middle"><text x="210" y="188">0%</text><text x="315" y="188">20%</text><text x="420" y="188">40%</text><text x="525" y="188">60%</text><text x="630" y="188">80%</text></g>
+    <g font-size="13" fill="var(--ink)"><text x="0" y="36">One threshold, whole factory</text><text x="0" y="74">One threshold per machine</text><text x="0" y="112">Per site, plain quantile</text><text x="0" y="150" font-weight="600">Per site, conformal</text></g>
+    <g class="hov"><path d="M210 22 H588 a4 4 0 0 1 4 4 V42 a4 4 0 0 1 -4 4 H210 Z" fill="var(--muted)" opacity=".55"><title>72.6%</title></path><text x="598" y="38" font-size="12" fill="var(--ink-2)">73%</text></g>
+    <g class="hov"><path d="M210 60 H517 a4 4 0 0 1 4 4 V80 a4 4 0 0 1 -4 4 H210 Z" fill="var(--muted)" opacity=".55"><title>59.3%</title></path><text x="527" y="76" font-size="12" fill="var(--ink-2)">59%</text></g>
+    <g class="hov"><path d="M210 98 H395 a4 4 0 0 1 4 4 V118 a4 4 0 0 1 -4 4 H210 Z" fill="var(--muted)" opacity=".55"><title>36.0%</title></path><text x="405" y="114" font-size="12" fill="var(--ink-2)">36%</text></g>
+    <g class="hov"><path d="M210 136 H297 a4 4 0 0 1 4 4 V156 a4 4 0 0 1 -4 4 H210 Z" fill="var(--accent)"><title>17.4% (bearing, which drifts; fan 12.3%, valve 10.9%)</title></path><text x="307" y="152" font-size="12" font-weight="600" fill="var(--ink)">17%</text></g>
+    <line x1="262.5" x2="262.5" y1="10" y2="170" stroke="var(--over)" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="266" y="206" font-size="11" fill="var(--over)">10% target</text>
+  </svg>
+  <figcaption>Mean over 20 random calibration splits, AST layer-4 features. Shared thresholds fail because different machines and conditions produce scores on different scales. Per-site conformal holds close to target for fan (12%) and valve (11%). Bearing's healthy test recordings drift away from its training recordings.</figcaption>
+</figure>
+
+<h3>Only 10 clips for a new condition</h3>
+<p>Splitting 10 clips into memory and calibration leaves too few to certify anything. For a nearest-neighbour score, <b>leave-one-out</b> calibration is valid full conformal. A calibration clip's symmetric score can only be lower than its leave-one-out score, so the threshold is never too low. Every clip serves as both memory and calibration, and 10 clips certify α = 10%.</p>
+
+<h3>Going below 1/(n+1)</h3>
+<p>Without assumptions, n clips cannot certify any rate below 1/(n+1), which is about 9% for 10 clips. That limit is a theorem. To go lower, the project adds one assumption: each site's healthy scores share a shape and differ only in scale. Scores are divided by each site's median, pooled across sites, thresholded once, and scaled back.</p>
+<div class="note">At a nominal 1% target across 14 sites, the average false-alarm rate was <b>2.0%</b> (worst site 8%). The price is a miss rate of 88%: at very low false-alarm rates, detection quality becomes the bottleneck.</div>
+
+<h2>Drift: when the guarantee cannot hold</h2>
+<p>On four sites the healthy test recordings differ from the training recordings. ToyCar and ToyTrain show it even in raw log-mel spectra, before any learning: test normals sit 1.3–1.55× farther from training clips than held-out training clips do (Mann-Whitney p ≈ 10⁻²⁵). A threshold built from training data cannot be valid for data that sounds different. The fix is to notice it and recalibrate.</p>
+
+<figure>
+  <div class="t">False-alarm rate before and after recalibrating on 25 healthy clips (target 10%)</div>
+  <svg viewBox="0 0 640 262" role="img" aria-labelledby="c3t">
+    <title id="c3t">Dumbbell chart of false-alarm rate before and after recalibration for six sites</title>
+    <g stroke="var(--grid)"><line x1="170" x2="170" y1="8" y2="226"/><line x1="285" x2="285" y1="8" y2="226"/><line x1="400" x2="400" y1="8" y2="226"/><line x1="515" x2="515" y1="8" y2="226"/><line x1="630" x2="630" y1="8" y2="226"/></g>
+    <g font-size="11" fill="var(--muted)" text-anchor="middle"><text x="170" y="244">0%</text><text x="285" y="244">25%</text><text x="400" y="244">50%</text><text x="515" y="244">75%</text><text x="630" y="244">100%</text></g>
+    <line x1="216" x2="216" y1="8" y2="226" stroke="var(--over)" stroke-width="2" stroke-dasharray="5 4"/>
+    <g font-size="13" fill="var(--ink)">
+      <text x="0" y="30">ToyCar / source</text><text x="0" y="66">ToyTrain / source</text><text x="0" y="102">ToyTrain / target</text><text x="0" y="138">valve / source</text><text x="0" y="174">bearing / source</text><text x="0" y="210">fan / source</text>
+    </g>
+    <g stroke="var(--line)" stroke-width="3">
+      <line x1="202" x2="575" y1="26" y2="26"/><line x1="209" x2="400" y1="62" y2="62"/><line x1="205" x2="326" y1="98" y2="98"/><line x1="209" x2="308" y1="134" y2="134"/><line x1="205" x2="225" y1="170" y2="170"/><line x1="203" x2="225" y1="206" y2="206"/>
+    </g>
+    <g fill="var(--muted)" stroke="var(--surface)" stroke-width="2">
+      <circle cx="575" cy="26" r="7"><title>before: 88%</title></circle><circle cx="400" cy="62" r="7"><title>before: 50%</title></circle><circle cx="326" cy="98" r="7"><title>before: 34%</title></circle><circle cx="308" cy="134" r="7"><title>before: 30%</title></circle><circle cx="225" cy="170" r="7"><title>before: 12%</title></circle><circle cx="225" cy="206" r="7"><title>before: 12%</title></circle>
+    </g>
+    <g fill="var(--accent)" stroke="var(--surface)" stroke-width="2">
+      <circle cx="202" cy="26" r="7"><title>after: 6.9%</title></circle><circle cx="209" cy="62" r="7"><title>after: 8.5%</title></circle><circle cx="205" cy="98" r="7"><title>after: 7.5%</title></circle><circle cx="209" cy="134" r="7"><title>after: 8.4%</title></circle><circle cx="205" cy="170" r="7"><title>after: 7.7%</title></circle><circle cx="203" cy="206" r="7"><title>after: 7.1%</title></circle>
+    </g>
+    <g font-size="12" fill="var(--ink-2)"><text x="585" y="30">88%</text><text x="410" y="66">50%</text><text x="336" y="102">34%</text><text x="318" y="138">30%</text></g>
+    <g font-size="11"><circle cx="440" cy="252" r="5" fill="var(--muted)"/><text x="450" y="256" fill="var(--ink-2)">before</text><circle cx="510" cy="252" r="5" fill="var(--accent)"/><text x="520" y="256" fill="var(--ink-2)">after</text><text x="220" y="256" fill="var(--over)">10% target</text></g>
+  </svg>
+  <figcaption>The drift test (one-sided Mann-Whitney, healthy clips vs calibration clips) flags ToyCar and ToyTrain with p &lt; 10⁻¹⁰ and stays quiet on fan and slider. After recalibration every site is back under the 10% target. Mean over 300 random draws.</figcaption>
+</figure>
+
+<h2>Three lessons</h2>
+<ol>
+  <li><b>Never calibrate on clips the feature network was trained on.</b> Memorised clips look too normal, and valve's false alarms reached 56% against a 10% target. Holding the calibration clips out of training fixed it.</li>
+  <li><b>Better features can make thresholds less stable.</b> Valve has no drift in raw log-mel features (10% false alarms) but 30–36% with learned features. Detection and calibration pull in different directions.</li>
+  <li><b>Pick features honestly.</b> Choosing the best AST layer by looking at test results gave 0.601. Choosing it on the other machines gave 0.522. Every number on this page uses the honest rule.</li>
+</ol>
+
+<h2>The demo</h2>
+<p>A local web app (Flask) lets you pick a machine and recording condition, set the false-alarm target, and play a test clip or upload a 16 kHz WAV. It shows:</p>
+<ul>
+  <li>the score and the threshold, with a histogram of normal scores;</li>
+  <li>a p-value;</li>
+  <li>whether the threshold is <i>guaranteed</i>, <i>assumption-based</i> or impossible with this many clips;</li>
+  <li>a live drift monitor with one-click recalibration.</li>
+</ul>
+<p>The demo uses log-mel statistics, which need no trained network. They score slightly lower (0.585) but give the steadiest thresholds.</p>
+
+<h2>Limitations</h2>
+<ul>
+  <li>Development set only. The DCASE evaluation set hides recording conditions and attributes.</li>
+  <li>Each site has 50 healthy test clips, so one false alarm moves the rate by 2% and rates near 3% cannot be measured precisely per site.</li>
+  <li>At low false-alarm targets most faults are missed. Detection quality, not calibration, limits the system.</li>
+</ul>
+
+<footer>Data: DCASE 2025 Task 2 development set (Zenodo record 15097779, CC BY-NC-SA 4.0). Baseline numbers: arXiv 2506.10097, Table 1. Hardware: one GTX 1650 (4 GB). Code: Python, PyTorch, scikit-learn, Flask; 15 unit tests cover the conformal guarantees, leave-one-out validity, the pipeline and the detector.</footer>
+</div>

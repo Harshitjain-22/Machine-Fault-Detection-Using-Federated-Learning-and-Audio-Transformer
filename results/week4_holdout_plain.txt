@@ -1,0 +1,32 @@
+A) embedding chosen on the other machines (no test peeking for the machine itself)
+  fan      clf_ho_s2: auc_source 0.781  auc_target 0.303  pauc 0.491
+  valve      ast_L4: auc_source 0.737  auc_target 0.759  pauc 0.641
+  bearing  melx+clf_ho_s1: auc_source 0.734  auc_target 0.442  pauc 0.507
+  harmonic mean: 0.5470
+
+B) per-site false-alarm rate on normal test clips (target <= 0.1) and miss rate on anomalies
+  site             split FAR split miss  loo n  loo FAR loo miss
+  fan/source           0.080      0.800    200    0.140    0.820
+  fan/target         no cert          -     10    0.100    0.980
+  valve/source         0.115      0.407    990    0.140    0.360
+  valve/target       no cert          -     10    0.040    0.780
+  bearing/source       0.160      0.700    200    0.200    0.720
+  bearing/target     no cert          -     10    0.000    1.000
+
+C) drift check: share of 300 random batches of m new HEALTHY clips flagged (p < 0.05)
+  site                m=10    m=25    m=50
+  fan/source          0.08    0.04    0.00
+  fan/target          0.02    0.01    0.00
+  valve/source        0.06    0.03    0.00
+  valve/target        0.33    0.60    1.00
+  bearing/source      0.78    1.00    1.00
+  bearing/target      0.00    0.00    0.00
+
+D) recalibrate on 25 verified-normal new clips; FAR on the other new normal clips (mean over 300 draws)
+  site              before   after miss after
+  fan/source         0.140   0.074      0.828
+  fan/target         0.100   0.079      0.979
+  valve/source       0.140   0.073      0.523
+  valve/target       0.040   0.067      0.773
+  bearing/source     0.200   0.075      0.762
+  bearing/target     0.000   0.075      0.949

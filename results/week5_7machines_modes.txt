@@ -1,0 +1,83 @@
+A) embedding chosen on the other machines (no test peeking for the machine itself)
+  fan      clf_ho_s2@none: auc_source 0.777  auc_target 0.360  pauc 0.534
+  valve    clf_ho_s2@none: auc_source 0.826  auc_target 0.801  pauc 0.664
+  bearing  clf_ho_s2@none: auc_source 0.720  auc_target 0.515  pauc 0.583
+  slider   clf_ho_s2@none: auc_source 0.751  auc_target 0.527  pauc 0.517
+  gearbox  melx+clf_ho_s2@none: auc_source 0.663  auc_target 0.574  pauc 0.522
+  ToyCar   clf_ho_s2@global: auc_source 0.332  auc_target 0.864  pauc 0.543
+  ToyTrain clf_ho_s2@global: auc_source 0.563  auc_target 0.568  pauc 0.505
+  harmonic mean: 0.5705
+
+B) per-site false-alarm rate on normal test clips (target <= 0.1) and miss rate on anomalies
+  site             split FAR split miss  loo n  loo FAR loo miss
+  fan/source           0.120      0.740    200    0.120    0.760
+  fan/target         no cert          -     10    0.020    0.920
+  valve/source         0.380      0.000    200    0.360    0.020
+  valve/target       no cert          -     10    0.320    0.400
+  bearing/source       0.120      0.760    200    0.180    0.700
+  bearing/target     no cert          -     10    0.000    0.900
+  slider/source        0.080      0.800    200    0.080    0.820
+  slider/target      no cert          -     10    0.040    0.960
+  gearbox/source       0.100      0.920    200    0.100    0.920
+  gearbox/target     no cert          -     10    0.000    1.000
+  ToyCar/source        0.611      0.292    200    0.880    0.160
+  ToyCar/target      no cert          -     10    0.000    0.880
+  ToyTrain/source      0.525      0.570    200    0.500    0.500
+  ToyTrain/target    no cert          -     10    0.340    0.500
+
+C) drift check: share of 300 random batches of m new HEALTHY clips flagged (p < 0.05)
+  site                m=10    m=25    m=50
+  fan/source          0.03    0.02    0.00
+  fan/target          0.00    0.00    0.00
+  valve/source        0.69    0.98    1.00
+  valve/target        0.09    0.02    0.00
+  bearing/source      0.92    1.00    1.00
+  bearing/target      0.00    0.00    0.00
+  slider/source       0.01    0.00    0.00
+  slider/target       0.00    0.00    0.00
+  gearbox/source      0.10    0.04    0.00
+  gearbox/target      0.00    0.00    0.00
+  ToyCar/source       1.00    1.00    1.00
+  ToyCar/target       0.00    0.00    0.00
+  ToyTrain/source     0.93    1.00    1.00
+  ToyTrain/target     0.15    0.09    0.00
+
+D) recalibrate on 25 verified-normal new clips; FAR on the other new normal clips (mean over 300 draws)
+  site              before   after miss after
+  fan/source         0.120   0.071      0.787
+  fan/target         0.020   0.074      0.869
+  valve/source       0.360   0.073      0.408
+  valve/target       0.320   0.077      0.708
+  bearing/source     0.180   0.075      0.785
+  bearing/target     0.000   0.077      0.767
+  slider/source      0.080   0.082      0.812
+  slider/target      0.040   0.076      0.919
+  gearbox/source     0.100   0.084      0.918
+  gearbox/target     0.000   0.080      0.801
+  ToyCar/source      0.880   0.069      0.783
+  ToyCar/target      0.000   0.072      0.670
+  ToyTrain/source    0.500   0.085      0.966
+  ToyTrain/target    0.340   0.075      0.842
+
+E) small false-alarm targets: distribution-free per site vs borrowing across sites
+   site_loo        per-site leave-one-out conformal (no assumption; needs n >= 1/alpha - 1)
+   machine_scaled  scale-family pooling over the two domains of a machine
+   factory_scaled  scale-family pooling over every site of every machine
+  alpha = 0.01: false-alarm rate per site (cert = no finite threshold possible)
+  method           worst FAR mean FAR mean miss  sites over 1.5*alpha
+  site_loo             0.400    0.097     0.771  valve/sou, ToyCar/sou, ToyTrain/sou  [7 sites no cert]
+  machine_scaled       0.400    0.080     0.820  fan/tar, valve/sou, valve/tar, ToyCar/sou, ToyTrain/sou, ToyTrain/tar
+  factory_scaled       0.060    0.009     0.991  gearbox/sou, ToyTrain/sou
+
+  alpha = 0.03: false-alarm rate per site (cert = no finite threshold possible)
+  method           worst FAR mean FAR mean miss  sites over 1.5*alpha
+  site_loo             0.480    0.177     0.666  valve/sou, ToyCar/sou, ToyTrain/sou  [7 sites no cert]
+  machine_scaled       0.480    0.141     0.746  fan/tar, valve/sou, valve/tar, ToyCar/sou, ToyTrain/sou, ToyTrain/tar
+  factory_scaled       0.160    0.020     0.933  gearbox/sou, ToyTrain/sou
+
+  alpha = 0.05: false-alarm rate per site (cert = no finite threshold possible)
+  method           worst FAR mean FAR mean miss  sites over 1.5*alpha
+  site_loo             0.740    0.234     0.640  valve/sou, bearing/sou, ToyCar/sou, ToyTrain/sou  [7 sites no cert]
+  machine_scaled       0.720    0.183     0.709  fan/tar, valve/sou, valve/tar, bearing/sou, ToyCar/sou, ToyTrain/sou, ToyTrain/tar
+  factory_scaled       0.280    0.060     0.837  valve/sou, valve/tar, gearbox/sou, ToyTrain/tar
+
