@@ -1,0 +1,32 @@
+A) layer chosen on the other machines (no test peeking for the machine itself)
+  fan      layer  4: auc_source 0.686  auc_target 0.404  pauc 0.503
+  valve    layer  3: auc_source 0.605  auc_target 0.513  pauc 0.527
+  bearing  layer 12: auc_source 0.591  auc_target 0.474  pauc 0.498
+  harmonic mean: 0.5222
+
+B) per-site false-alarm rate on normal test clips (target <= 0.1) and miss rate on anomalies
+  site             split FAR split miss  loo n  loo FAR loo miss
+  fan/source           0.123      0.898    990    0.120    0.920
+  fan/target         no cert          -     10    0.000    1.000
+  valve/source         0.083      0.817    990    0.100    0.800
+  valve/target       no cert          -     10    0.020    0.980
+  bearing/source       0.153      0.846    990    0.160    0.840
+  bearing/target     no cert          -     10    0.120    0.940
+
+C) drift check: share of 500 random batches of m new HEALTHY clips flagged (p < 0.05)
+  site                m=10    m=25    m=50
+  fan/source          0.02    0.00    0.00
+  fan/target          0.01    0.00    0.00
+  valve/source        0.07    0.10    0.00
+  valve/target        0.32    0.41    1.00
+  bearing/source      0.16    0.34    1.00
+  bearing/target      0.02    0.00    0.00
+
+D) recalibrate on 25 verified-normal new clips; FAR on the other new normal clips (mean over 500 draws)
+  site              before   after miss after
+  fan/source         0.120   0.077      0.920
+  fan/target         0.000   0.079      0.919
+  valve/source       0.100   0.081      0.830
+  valve/target       0.020   0.077      0.935
+  bearing/source     0.160   0.078      0.914
+  bearing/target     0.120   0.078      0.956
