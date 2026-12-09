@@ -2,7 +2,6 @@
 
 **Detect a failing machine from its sound, with an alarm threshold whose false-alarm rate is guaranteed for each machine and recording condition, and a drift monitor that notices when that guarantee stops holding.**
 
-This is a personal side project, independent of my M.Tech thesis. It is evaluated on all 7 machine types of the DCASE 2025 Task 2 development set.
 
 ---
 
@@ -103,10 +102,6 @@ results/       notes, experiment outputs, saved detectors
 - Development set only. The DCASE evaluation set hides test domains and attributes.
 - Each site has only 50 normal test clips, so one false alarm is 2% and per-site rates near 3% cannot be measured precisely.
 - At low false-alarm targets most faults are missed. Detection quality, not calibration, is the bottleneck.
-- The phone-recording stretch goal is not done.
 
-## 8. Data and licence
 
-DCASE 2025 Task 2 development dataset (Zenodo record 15097779), licence CC BY-NC-SA 4.0: non-commercial use, cite the dataset and the task paper (arXiv 2506.10097). Audio is not included in this repository.
 
-Hardware used: GTX 1650 4 GB, Windows 11, Python 3.11.
